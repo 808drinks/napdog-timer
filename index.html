@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>냅독 자리 타이머</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#140e0b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>NAPDOG <span>자리 타이머</span></h1>
+      <span class="testBadge" id="testBadge" hidden>🧪 테스트 모드</span>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="right">
+      <span class="clock" id="clock">--:--</span>
+      <button class="gear" id="gearBtn" aria-label="설정">⚙️</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="mapBox">
+      <svg id="map" role="img" aria-label="자리 배치도"></svg>
+      <p class="tip">자리를 누르면 타이머가 시작돼요 · 사용 중인 자리를 다시 누르면 종료</p>
+    </section>
+    <aside class="side">
+      <h2>사용 중 <span id="activeCnt"></span></h2>
+      <ul class="list" id="list"></ul>
+    </aside>
+  </main>
+
+  <!-- 시작 -->
+  <div class="modalBg" id="startModal" hidden>
+    <div class="modal">
+      <h3><b id="startSeat"></b> 타이머 시작</h3>
+      <p class="sub">인원을 고르세요 (선택)</p>
+      <div class="presets" id="presets">
+        <button type="button" data-m="1" data-w="0">남 1</button>
+        <button type="button" data-m="0" data-w="1">여 1</button>
+        <button type="button" data-m="2" data-w="0">남 2</button>
+        <button type="button" data-m="0" data-w="2">여 2</button>
+        <button type="button" data-m="1" data-w="1">남 1 · 여 1</button>
+      </div>
+      <div class="steppers">
+        <div class="step"><span>남</span><button type="button" data-k="men" data-d="-1">−</button><b id="menN">0</b><button type="button" data-k="men" data-d="1">＋</button></div>
+        <div class="step"><span>여</span><button type="button" data-k="women" data-d="-1">−</button><b id="womenN">0</b><button type="button" data-k="women" data-d="1">＋</button></div>
+      </div>
+      <label class="memo">기타 · 특이사항
+        <input type="text" id="memo" maxlength="80" placeholder="예: 생일 · 노트북 작업 · 반려견 동반" />
+      </label>
+      <div class="btns">
+        <button type="button" class="btn ghost" data-close>취소</button>
+        <button type="button" class="btn go" id="startGo">▶ 시작</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 종료 -->
+  <div class="modalBg" id="stopModal" hidden>
+    <div class="modal">
+      <h3><b id="stopSeat"></b> 타이머 종료할까요?</h3>
+      <div class="stopInfo" id="stopInfo"></div>
+      <p class="sub">예를 누르면 빈자리로 초기화돼요</p>
+      <div class="btns">
+        <button type="button" class="btn ghost" data-close>아니오</button>
+        <button type="button" class="btn danger" id="stopGo">예, 종료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 설정 (관리자) -->
+  <div class="modalBg" id="setModal" hidden>
+    <div class="modal">
+      <h3>⚙️ 설정</h3>
+      <div class="form">
+        <label>제한 시간 (분)<input type="number" id="sLimit" min="1" max="600" inputmode="numeric" /><small>기본 120분 (2시간) · 넘으면 빨간색으로 깜빡여요</small></label>
+        <label>곧 종료 알림 (몇 분 전)<input type="number" id="sWarn" min="0" max="120" inputmode="numeric" /><small>이 시간부터 노란색 · 0 이면 끔</small></label>
+        <label>깜빡임 속도 (초)<input type="number" id="sBlink" min="0.2" max="5" step="0.1" inputmode="decimal" /><small>한 번 깜빡이는 데 걸리는 시간</small></label>
+        <div class="testBox">
+          <label class="switch"><span><b>테스트 모드</b><small>제한 시간을 분 대신 초로 계산해서 바로 확인</small></span><input type="checkbox" id="sTest" /></label>
+          <label>테스트 제한 시간 (초)<input type="number" id="sTestSec" min="3" max="3600" inputmode="numeric" /><small>예: 20 → 20초 지나면 깜빡임 (마지막 5초는 노란색)</small></label>
+        </div>
+      </div>
+      <div class="btns">
+        <button type="button" class="btn ghost danger" id="clearAll">모든 자리 비우기</button>
+        <span class="sp"></span>
+        <button type="button" class="btn ghost" data-close>닫기</button>
+        <button type="button" class="btn go" id="setSave">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/seats.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
