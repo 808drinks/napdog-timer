@@ -35,11 +35,10 @@
     const lim = limitMs();
     return { el, over: el >= lim, warn: warnMs() > 0 && el >= lim - warnMs() && el < lim, left: lim - el };
   }
-  /** 표시: 보통은 HH:MM (시작하자마자 00:01) · 테스트 모드는 MM:SS */
+  /** 표시: 분:초 (예: 00:00 → … → 120:00 이면 2시간) */
   function fmtEl(el) {
-    if (cfg.testMode) { const s = Math.floor(el / 1000); return `${p2(Math.floor(s / 60))}:${p2(s % 60)}`; }
-    const m = Math.max(1, Math.ceil(el / 60000));
-    return `${p2(Math.floor(m / 60))}:${p2(m % 60)}`;
+    const s = Math.floor(el / 1000);
+    return `${p2(Math.floor(s / 60))}:${p2(s % 60)}`;
   }
   function fmtLeft(ms) {
     if (cfg.testMode) { const s = Math.ceil(Math.abs(ms) / 1000); return ms >= 0 ? `${s}초 남음` : `${s}초 초과`; }
@@ -83,6 +82,16 @@
       v.tm = mk('text', { x: cx, y: cy + 7, class: 'tm', 'font-size': 13 }, g);
       v.pty = null;
       v.stool = { cy };
+    } else if (seat.shape === 'hall') {
+      // 복도: 세로로 긴 자리 → 글자는 위아래로, 시간은 세로로 돌려서
+      body = mk('rect', { x: x + 2, y: y + 2, width: w - 4, height: h - 4, rx: 8, class: 'body' }, g);
+      v.lbl = mk('text', { x: cx, y: cy - 22, class: 'lbl', 'font-size': 26 }, g);
+      v.lbl2 = mk('text', { x: cx, y: cy + 22, class: 'lbl', 'font-size': 26 }, g);
+      v.lbl2.textContent = seat.id.slice(1);
+      const ty = y + h * 0.64;
+      v.tm = mk('text', { x: cx, y: ty, class: 'tm', 'font-size': 19, transform: `rotate(-90 ${cx} ${ty})` }, g);
+      v.pty = null;
+      v.hall = { cy, top: y + 24 };
     } else {
       body = mk('rect', { x: x + 2, y: y + 2, width: w - 4, height: h - 4, rx: 10, class: 'body' }, g);
       const narrow = w < 70;
@@ -91,7 +100,7 @@
       v.pty = mk('text', { x: cx, y: y + h * 0.82, class: 'pty', 'font-size': narrow ? 10 : 12 }, g);
       v.table = { cy, top: y + (narrow ? 15 : 17) };
     }
-    v.lbl.textContent = seat.id;
+    v.lbl.textContent = seat.shape === 'hall' ? seat.id.slice(0, 1) : seat.id;
     v.body = body;
     views[seat.id] = v;
   }
@@ -121,6 +130,7 @@
         v.tm.textContent = ''; if (v.pty) v.pty.textContent = '';
         if (v.stool) { v.lbl.setAttribute('y', v.stool.cy); v.lbl.setAttribute('font-size', 15); }
         if (v.table) v.lbl.setAttribute('y', v.table.cy);
+        if (v.hall) { v.lbl.setAttribute('y', v.hall.cy - 22); v.lbl2.setAttribute('y', v.hall.cy + 22); v.lbl.setAttribute('font-size', 26); v.lbl2.setAttribute('font-size', 26); }
         continue;
       }
       const st = state(s, now);
@@ -129,6 +139,7 @@
       v.g.classList.toggle('warn', st.warn);
       v.tm.textContent = fmtEl(st.el);
       if (v.stool) { v.lbl.setAttribute('y', v.stool.cy - 9); v.lbl.setAttribute('font-size', 11); }
+      if (v.hall) { v.lbl.setAttribute('y', v.hall.top); v.lbl2.setAttribute('y', v.hall.top + 22); v.lbl.setAttribute('font-size', 18); v.lbl2.setAttribute('font-size', 18); }
       if (v.table) { v.lbl.setAttribute('y', v.table.top); v.pty.textContent = party(s) + (s.memo ? ' ✎' : ''); }
     }
     $('#stats').innerHTML = `<span>사용 중 <b>${active}</b></span>${warnN ? `<span class="w">곧 종료 <b>${warnN}</b></span>` : ''}${overN ? `<span class="o">초과 <b>${overN}</b></span>` : ''}`;

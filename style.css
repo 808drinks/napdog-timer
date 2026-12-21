@@ -49,6 +49,7 @@ button { cursor: pointer; background: none; border: 0; }
 .seat.stool .body { fill: #6f5a47; }
 .seat.stool.zB .body { fill: #7a4e57; }
 .seat.outdoor .body { fill: #4d6b4f; }
+.seat.hall .body { fill: #f59a12; stroke: rgba(255,255,255,.3); }
 .seat.on .body { fill: var(--on); stroke: #bcd8ff; stroke-width: 3; }
 .seat.on.warn .body { fill: var(--warn); stroke: #ffe3a3; }
 .seat.on.warn text { fill: #2a1a00; }

@@ -23,6 +23,8 @@ window.NAPDOG_SEATS = (() => {
       // 야외
       { id: '야외1', x: 813, y: 20, w: 84, h: 66, shape: 'outdoor', zone: 'O' },
       { id: '야외2', x: 657, y: 18, w: 84, h: 66, shape: 'outdoor', zone: 'O' },
+      // 복도 자리 (롱테이블 끝 · 문 사이 — 양쪽에 여백)
+      { id: '복도', x: 344, y: 470, w: 38, h: 192, shape: 'hall', zone: 'H' },
     ],
     // 매장 구조 (벽 · 입구 · 바 · 롱테이블 · 복도)
     decor: `
@@ -35,10 +37,7 @@ window.NAPDOG_SEATS = (() => {
       <rect x="403" y="117" width="14" height="431" rx="4" fill="#0b0806"/>
       <rect x="388" y="378" width="44" height="145" rx="6" fill="#efe6da" stroke="#0b0806" stroke-width="3"/>
       <rect x="22" y="433" width="293" height="18" rx="5" fill="#6b625b"/>
-      <rect x="4" y="528" width="352" height="77" rx="38.5" fill="url(#orange)" stroke="#2a1405" stroke-width="3"/>
-      <rect x="349" y="483" width="40" height="173" fill="#f59a12"/>
-      <text x="369" y="540" text-anchor="middle" font-size="30" font-weight="800" fill="#fff">복</text>
-      <text x="369" y="590" text-anchor="middle" font-size="30" font-weight="800" fill="#fff">도</text>
+      <rect x="4" y="528" width="332" height="77" rx="38.5" fill="url(#orange)" stroke="#2a1405" stroke-width="3"/>
       <path d="M401 663V547H496Q531 547 531 582V663Z" fill="#3a2f26" stroke="rgba(245,235,224,.35)" stroke-width="3"/>
       <path d="M648 663V582Q648 547 683 547H1005V663Z" fill="#3a2f26" stroke="rgba(245,235,224,.35)" stroke-width="3"/>
       <text x="770" y="605" text-anchor="middle" dominant-baseline="central" font-size="34" font-weight="800" fill="#f5ebe0" letter-spacing="2">Bar</text>`,
