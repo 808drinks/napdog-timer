@@ -7,7 +7,7 @@
 (() => {
   const MAP = window.NAPDOG_SEATS;
   const $ = s => document.querySelector(s);
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const SKEY = 'napdogTimer.seats', CKEY = 'napdogTimer.settings';
   const DEFAULTS = { limitMin: 120, warnMin: 10, blinkSec: 1, testMode: false, testSec: 20 };
   const p2 = n => String(n).padStart(2, '0');
@@ -105,18 +105,43 @@
     views[seat.id] = v;
   }
 
-  // 누른 곳에서 가장 가까운 자리 (작은 의자도 누르기 쉽게)
-  svg.addEventListener('click', e => {
-    const ctm = svg.getScreenCTM(); if (!ctm) return;
-    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+  // 누른 자리 찾기: 자리 위를 눌렀으면 그 자리, 아니면 가장 가까운 자리 (작은 의자도 누르기 쉽게)
+  //  - 태블릿에서 click 이 안 오는 경우가 있어 touchend · pointerup · click 모두 받고, 0.6초 안의 중복은 무시
+  //  - 예전 브라우저용으로 DOMPoint 대신 좌표를 직접 계산
+  function seatAt(clientX, clientY, target) {
+    const g = target && target.closest ? target.closest('.seat') : null;
+    if (g && g.getAttribute('data-id')) return g.getAttribute('data-id');
+    const m = svg.getScreenCTM(); if (!m) return null;
+    const det = m.a * m.d - m.b * m.c; if (!det) return null;
+    const px = clientX - m.e, py = clientY - m.f;
+    const x = (m.d * px - m.c * py) / det, y = (-m.b * px + m.a * py) / det;
     let best = null, bestD = Infinity;
     for (const s of MAP.seats) {
-      const dx = Math.max(s.x - pt.x, 0, pt.x - (s.x + s.w)), dy = Math.max(s.y - pt.y, 0, pt.y - (s.y + s.h));
-      const d = Math.hypot(dx, dy);
+      const dx = Math.max(s.x - x, 0, x - (s.x + s.w)), dy = Math.max(s.y - y, 0, y - (s.y + s.h));
+      const d = Math.sqrt(dx * dx + dy * dy);
       if (d < bestD) { bestD = d; best = s; }
     }
-    if (best && bestD < 30) openSeat(best.id);
-  });
+    return best && bestD < 30 ? best.id : null;
+  }
+  let lastTap = 0, downAt = null;
+  function tap(clientX, clientY, target) {
+    if (Date.now() - lastTap < 600) return;
+    if (!$('#startModal').hidden || !$('#stopModal').hidden || !$('#setModal').hidden) return;
+    const id = seatAt(clientX, clientY, target);
+    if (!id) return;
+    lastTap = Date.now();
+    openSeat(id);
+  }
+  // 손가락이 움직였으면(스크롤) 누른 걸로 보지 않음
+  svg.addEventListener('touchstart', e => { const t = e.changedTouches[0]; downAt = t ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
+  svg.addEventListener('touchend', e => {
+    const t = e.changedTouches[0]; if (!t) return;
+    if (downAt && Math.abs(t.clientX - downAt.x) + Math.abs(t.clientY - downAt.y) > 25) return;
+    e.preventDefault();                                   // 뒤따르는 가짜 click 막기
+    tap(t.clientX, t.clientY, document.elementFromPoint(t.clientX, t.clientY));
+  }, { passive: false });
+  if (window.PointerEvent) svg.addEventListener('pointerup', e => { if (e.pointerType !== 'touch') tap(e.clientX, e.clientY, e.target); });
+  svg.addEventListener('click', e => tap(e.clientX, e.clientY, e.target));
 
   /* ---------- 매초 갱신 ---------- */
   function tick() {
@@ -243,7 +268,7 @@
 
   /* ---------- 화면 꺼짐 방지 (태블릿) ---------- */
   let wake = null;
-  async function keepAwake() { try { if (!wake || wake.released) wake = await navigator.wakeLock?.request('screen'); } catch { /* 지원 안 하면 무시 */ } }
+  async function keepAwake() { try { if (navigator.wakeLock && (!wake || wake.released)) wake = await navigator.wakeLock.request('screen'); } catch (e) { /* 지원 안 하면 무시 */ } }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); tick(); } });
 
   applyCfg(); tick();

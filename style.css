@@ -73,8 +73,9 @@ button { cursor: pointer; background: none; border: 0; }
 .list .m { font-size: .78rem; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- 팝업 ---------- */
-.modalBg { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.6); backdrop-filter: blur(3px); }
-.modal { width: 100%; max-width: 460px; max-height: calc(100dvh - 32px); overflow: auto; padding: 22px; border-radius: 20px; background: var(--bg-1); border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+/* inset 을 모르는 예전 태블릿 브라우저도 화면 전체를 덮도록 top/left/width/height 로 지정 */
+.modalBg { position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.modal { width: 100%; max-width: 460px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: auto; -webkit-overflow-scrolling: touch; padding: 22px; border-radius: 20px; background: var(--bg-1); border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
 .modal h3 { font-size: 1.25rem; font-weight: 800; }
 .modal h3 b { color: var(--accent); font-size: 1.5rem; margin-right: 4px; }
 .modal .sub { color: var(--dim); font-size: .85rem; margin: 8px 0 12px; }
