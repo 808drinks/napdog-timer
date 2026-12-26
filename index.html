@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/style.css?v=5" />
 </head>
 <body>
   <header class="top">
@@ -76,7 +76,14 @@
         <button type="button" class="btn ghost" data-close>아니오</button>
         <button type="button" class="btn danger" id="stopGo">예, 종료</button>
       </div>
+      <button type="button" class="btn move" id="moveGo">🔀 자리 이동 <small>(시간 · 인원 그대로 빈자리로)</small></button>
     </div>
+  </div>
+
+  <!-- 자리 이동: 이동할 빈자리 고르기 -->
+  <div class="moveBar" id="moveBar" hidden>
+    <span>🔀 <b id="moveFrom"></b> → 이동할 <b>빈자리</b>를 눌러 주세요</span>
+    <button type="button" class="btn ghost" id="moveCancel">취소</button>
   </div>
 
   <!-- 설정 (관리자) -->
@@ -103,7 +110,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="/seats.js"></script>
-  <script src="/app.js"></script>
+  <script src="/seats.js?v=5"></script>
+  <script src="/app.js?v=5"></script>
 </body>
 </html>

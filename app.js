@@ -130,6 +130,7 @@
     const id = seatAt(clientX, clientY, target);
     if (!id) return;
     lastTap = Date.now();
+    if (moveFrom) { moveTo(id); return; }
     openSeat(id);
   }
   // 손가락이 움직였으면(스크롤) 누른 걸로 보지 않음
@@ -184,14 +185,18 @@
       </li>`).join('') : '<li class="empty">비어 있어요. 배치도에서 자리를 눌러 시작하세요</li>';
     if (html !== listKey) { listKey = html; $('#list').innerHTML = html; }
   }
-  $('#list').addEventListener('click', e => { const li = e.target.closest('li[data-id]'); if (li) openSeat(li.dataset.id); });
+  $('#list').addEventListener('click', e => {
+    const li = e.target.closest('li[data-id]'); if (!li) return;
+    if (moveFrom) { toast('배치도에서 이동할 빈자리를 눌러 주세요'); return; }
+    openSeat(li.dataset.id);
+  });
 
   /* ---------- 팝업 ---------- */
   let startId = null, stopId = null, men = 0, women = 0;
   const show = (id, on) => { $(id).hidden = !on; };
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeAll));
   document.querySelectorAll('.modalBg').forEach(bg => bg.addEventListener('click', e => { if (e.target === bg) closeAll(); }));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAll(); if (moveFrom) setMove(null); } });
   function closeAll() { ['#startModal', '#stopModal', '#setModal'].forEach(m => show(m, false)); startId = stopId = null; }
 
   function openSeat(id) {
@@ -236,6 +241,33 @@
     delete seats[id]; saveSeats(); toast(`${id} 빈자리로 초기화`);
     closeAll(); tick();
   });
+
+  /* ---------- 자리 이동 (시작 시각 · 인원 · 특이사항 그대로 빈자리로) ---------- */
+  let moveFrom = null;
+  function setMove(id) {
+    moveFrom = id;
+    $('#moveBar').hidden = !id;
+    $('#moveFrom').textContent = id || '';
+    svg.classList.toggle('moving', !!id);
+    document.body.classList.toggle('moving', !!id);
+    for (const seat of MAP.seats) views[seat.id].g.classList.toggle('target', !!id && !seats[seat.id]);
+    if (id) views[id].g.classList.add('from'); else document.querySelectorAll('.seat.from').forEach(g => g.classList.remove('from'));
+  }
+  $('#moveGo').addEventListener('click', () => {
+    if (!stopId || !seats[stopId]) return;
+    const id = stopId;
+    closeAll(); setMove(id);
+  });
+  $('#moveCancel').addEventListener('click', () => setMove(null));
+  function moveTo(id) {
+    const from = moveFrom;
+    if (!from || !seats[from]) { setMove(null); return; }
+    if (id === from) { setMove(null); toast('자리 이동을 취소했어요'); return; }
+    if (seats[id]) { toast(`${id} 는 사용 중이에요. 빈자리를 눌러 주세요`); return; }
+    seats[id] = seats[from]; delete seats[from];
+    saveSeats(); setMove(null); tick();
+    toast(`${from} → ${id} 자리 이동`);
+  }
 
   /* ---------- 설정 ---------- */
   function applyCfg() {
